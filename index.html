@@ -28,6 +28,8 @@
   --ink:#1A2B4A; --muted:#5A6577; --line:#DCD0BC;
   --accent:#476285; --accent-soft:#DFE5EE; --signal:#B4473A; --signal-soft:#F6E2DC;
   --amber:#8F5E2F; --amber-soft:#F2E3CC;
+  --page:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .17  0 0 0 0 .29  0 0 0 9 -4.8'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/></svg>"), linear-gradient(180deg,#F2E3CC 0%,#F1EADF 30%,#ECEBE7 55%,#E2E6EC 80%,#D8E0EB 100%);
+  --alt:color-mix(in srgb,#FBF8F2 55%,transparent); --frame:64%;
   --shadow:0 1px 2px rgba(26,43,74,.06), 0 12px 30px rgba(26,43,74,.08);
   --display:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
   --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -40,6 +42,7 @@
     --ink:#EFE7DA; --muted:#A9AEB2; --line:#2D4266;
     --accent:#CCA371; --accent-soft:#2F3346; --signal:#F08B7B; --signal-soft:#3A2228;
     --amber:#E2B47E; --amber-soft:#3A2E24;
+    --page:var(--bg); --alt:var(--surface); --frame:80%;
     --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 36px rgba(0,0,0,.45);
     color-scheme:dark;
   }
@@ -49,12 +52,13 @@
     --ink:#EFE7DA; --muted:#A9AEB2; --line:#2D4266;
     --accent:#CCA371; --accent-soft:#2F3346; --signal:#F08B7B; --signal-soft:#3A2228;
     --amber:#E2B47E; --amber-soft:#3A2E24;
+    --page:var(--bg); --alt:var(--surface); --frame:80%;
     --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 36px rgba(0,0,0,.45);
   color-scheme:dark;
 }
 
 *{box-sizing:border-box}
-body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15.5px; line-height:1.65; -webkit-font-smoothing:antialiased}
+body{background:var(--bg); background-image:var(--page); background-size:240px 240px,100% 100%; color:var(--ink); font-family:var(--body); font-size:15.5px; line-height:1.65; -webkit-font-smoothing:antialiased}
 a{color:inherit}
 h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; letter-spacing:-.02em; line-height:1.1}
 p{margin:0}
@@ -472,7 +476,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 
 /* sections */
 section{padding-block:60px; border-top:1px solid var(--line)}
-section.alt{background:var(--surface)}
+section.alt{background:var(--alt)}
 .sechead{display:flex; flex-direction:column; gap:10px; margin-bottom:30px}
 h2{font-size:clamp(26px,3.8vw,36px); font-weight:700}
 
@@ -831,7 +835,7 @@ h2{font-family:var(--round); font-weight:400; letter-spacing:-.025em}
 .stage::after{content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .84  0 0 0 9 -4.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size:330px 330px; opacity:.35}
 .frame{position:relative; max-width:1380px; margin:0 auto; border-radius:30px; padding:20px 24px 22px; display:flex; flex-direction:column; gap:8px;
-  background:color-mix(in srgb,var(--surface) 80%,transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  background:color-mix(in srgb,var(--surface) var(--frame),transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
   border:1px solid var(--glass-line); box-shadow:var(--soft-shadow), inset 0 1px 0 color-mix(in srgb,var(--surface) 80%,transparent)}
 
 /* header row */
