@@ -15,6 +15,7 @@
 <meta name="twitter:image" content="https://dhruvdubey3123.github.io/og.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Dhruv Dubey</title>
+<script>(function(r){var t='light';try{t=localStorage.getItem('dd-theme2')||'light'}catch(e){}r.setAttribute('data-theme',t)})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Outfit:wght@300;400;500;600&family=Noto+Sans+Devanagari:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
@@ -888,6 +889,7 @@ h2{font-family:var(--round); font-weight:400; letter-spacing:-.025em}
 
 /* floating cards */
 .fcards{position:relative; z-index:2; margin-left:86px; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.8fr); gap:16px; margin-top:-34px}
+@media (max-width:1240px){.fcards{margin-top:16px}}
 .gcard{border-radius:24px; background:color-mix(in srgb,var(--surface) 80%,transparent); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid var(--glass-line); box-shadow:var(--soft-shadow); padding:14px; min-width:0}
 .feat{display:grid; grid-template-columns:128px minmax(0,1fr); gap:16px}
 .fthumb{border-radius:18px; background:radial-gradient(80% 80% at 30% 20%, var(--surface), transparent), linear-gradient(150deg, var(--accent-soft), var(--surface-2)); display:grid; place-items:center; min-height:128px; overflow:hidden}
@@ -1715,11 +1717,11 @@ section{scroll-margin-top:72px}
 /* ---------- theme ---------- */
 (function(){
   var root=document.documentElement, btn=document.getElementById('themebtn');
-  try{ var s=localStorage.getItem('dd-theme'); if(s) root.setAttribute('data-theme',s); }catch(e){}
+  try{ root.setAttribute('data-theme',localStorage.getItem('dd-theme2')||'light'); }catch(e){}
   btn.addEventListener('click',function(){
     var dark=root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
     var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
-    try{ localStorage.setItem('dd-theme',next); }catch(e){}
+    try{ localStorage.setItem('dd-theme2',next); }catch(e){}
   });
 })();
 
