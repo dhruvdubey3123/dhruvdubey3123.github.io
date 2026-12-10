@@ -16,6 +16,8 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Dhruv Dubey</title>
 <script>(function(r){var t='light';try{t=localStorage.getItem('dd-theme2')||'light'}catch(e){}r.setAttribute('data-theme',t)})(document.documentElement)</script>
+<script>/* hold the hero for its entrance, and release it after 2.5s whatever happens, so a failed script never leaves the page blank */
+(function(r){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;r.classList.add('m-wait');setTimeout(function(){r.classList.remove('m-wait')},2500)})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Outfit:wght@300;400;500;600&family=Noto+Sans+Devanagari:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
@@ -176,7 +178,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .km-stage.done{opacity:1}
 .km-stage.done::before{background:var(--accent-soft); color:var(--accent)}
 .km-stage.done::after{background:var(--accent)}
-.km-stage h4{margin:0; font-family:var(--display); font-size:14.5px; font-weight:700}
+.km-stage h3{margin:0; font-family:var(--display); font-size:14.5px; font-weight:700}
 .km-stage .d{font-size:12.5px; color:var(--muted); margin-top:2px}
 .km-stage .v{font-family:var(--mono); font-size:12px; color:var(--accent); margin-top:6px; min-height:1em}
 .km-srcs{display:grid; gap:7px; margin-top:9px}
@@ -504,6 +506,12 @@ h2{font-size:clamp(26px,3.8vw,36px); font-weight:700}
 .qbtn{font-family:var(--mono); font-size:11.5px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--muted); cursor:pointer}
 .qbtn[aria-pressed="true"]{background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600}
 .qbtn:hover{border-color:var(--accent)}
+@media (pointer: coarse){
+  .qbtn{padding:11px 14px}
+  .km-lang button{padding:11px 16px}
+  .life-tabs button{padding-block:11px}
+  .filters button{padding-block:10px}
+}
 .passages{display:flex; flex-direction:column; gap:7px}
 .psg{display:grid; grid-template-columns:minmax(0,1fr) 120px 46px; gap:12px; align-items:center; font-size:13.5px}
 .psg .t{min-width:0}
@@ -1022,6 +1030,9 @@ section{scroll-margin-top:72px}
 .cx-dots button{width:10px; height:10px; border-radius:6px; border:1px solid var(--muted); background:transparent; padding:0; cursor:pointer; transition:width 300ms var(--ease-ui), background 300ms}
 .cx-dots button.on{width:28px; background:var(--accent); border-color:var(--accent)}
 .cx-dots button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+/* the dot stays 10px; the area you can hit is 42px tall */
+.cx-dots button{position:relative}
+.cx-dots button::after{content:""; position:absolute; left:-7px; right:-7px; top:-16px; bottom:-16px}
 @media (max-width:900px){.cx-stagewrap{grid-template-columns:minmax(0,1fr)} .cx-stage{min-height:400px}}
 @media (prefers-reduced-motion:reduce){.cx-dots button,.cx-bar i b{transition:none}}
 /* how triage and keel work */
@@ -1140,6 +1151,241 @@ section{scroll-margin-top:72px}
 @media (prefers-reduced-motion:reduce){.life-ind,.lf-scene{transition:none}}
 </style>
 
+<style id="motionlayer">
+/* ============================================================
+   MOTION + FRAMING LAYER   ·   added December 2026
+   Applies the website-skills playbook to the existing page:
+   - one easing and duration system (emil-design-eng curves)
+   - press feedback on everything pressable
+   - one orchestrated hero entrance, one pinned scroll moment
+   - reading position tied to the page's real chapters
+   - two generated-page tells removed: the coloured word in the
+     headline, and the tracked-caps eyebrow over every heading
+   Nothing here hides content except under html.m-wait, which a
+   script adds and removes, so the page is complete without JS.
+   ============================================================ */
+:root{
+  /* the built-in CSS easings are too weak to read as intentional */
+  --e-out:cubic-bezier(.23,1,.32,1);
+  --e-io:cubic-bezier(.77,0,.175,1);
+  --t-press:150ms;
+  --t-hover:220ms;
+}
+
+/* ---------- 1. press feedback -------------------------------
+   The page had one :active rule in 288KB. Pressable things now
+   confirm the interface heard the user: 150ms, ease-out, 0.97. */
+.cta-dark,.cta-play,.circ,.themebtn,.copy,.sys-head,.hx-btn,.hx-kill,.kl-trick,
+.km-lang button,.km-qs button,.oc-ctl button,.rctl button,.filters button,
+.life-tabs button,.farrows button,.cx-dots button,.oc-btn,.ri,.tag{
+  transition:transform var(--t-press) var(--e-out),
+             background-color var(--t-hover) ease,
+             border-color var(--t-hover) ease,
+             color var(--t-hover) ease,
+             box-shadow var(--t-hover) ease;
+}
+.cta-dark:active,.cta-play:active,.circ:active,.themebtn:active,.copy:active,
+.hx-btn:active,.hx-kill:active:not([disabled]),.kl-trick:active,
+.km-lang button:active,.km-qs button:active,.oc-ctl button:active,
+.rctl button:active,.filters button:active,.life-tabs button:active,
+.farrows button:active,.cx-dots button:active,.oc-btn:active,.sys-head:active{
+  transform:scale(.97)
+}
+.ri:active,.tag:active{transform:scale(.95)}
+
+/* the arrow answers the pointer, rather than the whole button inflating */
+.cta-dark .arrowc,.fgo svg,.cta-play .playc{transition:transform var(--t-hover) var(--e-out)}
+.cta-dark:hover .arrowc{transform:translate(2px,-2px)}
+.gcard.dark:hover .arrowc{transform:rotate(45deg)}
+.fgo:hover svg{transform:translateX(3px)}
+.cta-play:hover .playc{transform:scale(1.07)}
+
+/* ---------- 2. card lift ------------------------------------
+   2px, with the shadow spreading as it rises. No tilt, no scale,
+   no layout shift. */
+.gcard.feat,.how-card,.citem,.hx-stat{
+  transition:transform 260ms var(--e-out), box-shadow 260ms var(--e-out),
+             border-color var(--t-hover) ease
+}
+.gcard.feat:hover,.how-card:hover,.citem:hover,.hx-stat:hover{
+  transform:translateY(-2px);
+  box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 7%,transparent),
+             0 18px 40px -16px color-mix(in srgb,var(--ink) 22%,transparent)
+}
+.sys{transition:border-color var(--t-hover) ease}
+.sys:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+
+/* underlines draw instead of appearing */
+.ch a,.how-f a,.hx-vision a,.rnote a,.origin a,footer a,.km-note a,.tr-foot a{
+  text-decoration:none;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-size:0% 1px; background-repeat:no-repeat;
+  background-position:0 calc(100% - 1px);
+  transition:background-size 300ms var(--e-out)
+}
+.ch a:hover,.how-f a:hover,.hx-vision a:hover,.rnote a:hover,.origin a:hover,
+footer a:hover,.km-note a:hover,.tr-foot a:hover{background-size:100% 1px}
+
+/* one focus treatment, everywhere, above the sticky header */
+:where(a,button,input,select,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px; border-radius:4px
+}
+
+/* ---------- 3. reading position -----------------------------
+   A rail with one tick per chapter. The ticks are the page's own
+   sections, so the bar reports where you are rather than decorate. */
+.srail{position:fixed; inset:env(safe-area-inset-top,0px) 0 auto 0; height:2px; z-index:40;
+  background:color-mix(in srgb,var(--line) 55%,transparent); pointer-events:none}
+.srail i{display:block; height:100%; width:100%; transform:scaleX(0); transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--accent),var(--amber))}
+.srail u{position:absolute; top:0; width:1px; height:5px;
+  background:color-mix(in srgb,var(--muted) 55%,transparent);
+  transition:background-color 300ms ease, height 300ms var(--e-out)}
+.srail u.on{background:var(--accent); height:8px}
+@media (prefers-reduced-motion:reduce){.srail{display:none}}
+
+/* ---------- 4. masked words --------------------------------- */
+.mw{display:inline-block; overflow:hidden; vertical-align:bottom;
+  padding-bottom:.08em; margin-bottom:-.08em}
+.mw>i{display:inline-block; font-style:inherit}
+
+/* The headline's emphasis is a rule that draws, not a coloured
+   word: accenting one phrase in a different colour is the single
+   commonest tell of a generated page. */
+.big span{color:var(--ink); font-weight:400; position:relative; display:inline-block}
+.big span .ul{position:absolute; left:.02em; right:.06em; bottom:.05em; height:.05em;
+  min-height:3px; background:var(--accent); border-radius:2px;
+  transform-origin:0 50%; pointer-events:none}
+
+/* ---------- 5. the section label ----------------------------
+   Was a tracked-caps eyebrow over every heading. Now sentence
+   case with a tick, and it survives only where it carries
+   information: a status, a system name, a control's name. */
+.lbl{text-transform:none; letter-spacing:.02em; font-size:12px; display:inline-flex;
+  align-items:center; gap:8px; align-self:start}
+.lbl::before{content:""; width:14px; height:1px; background:var(--accent); flex:none}
+.lbl.live::before{width:7px; height:7px; border-radius:50%; background:var(--signal);
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--signal) 55%,transparent); animation:lblive 2.6s infinite}
+@keyframes lblive{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.lbl.live::before{animation:none}}
+
+/* ---------- 6. a measured ruler down the story --------------
+   The chapters are a real chronology, oldest to latest, so a
+   dated scale and a mark per chapter is information. */
+.chapters{position:relative}
+.chapters::before{content:""; position:absolute; left:0; top:0; bottom:0; width:1px;
+  background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 13px)}
+.ch{position:relative; padding-left:20px}
+.ch::before{content:""; position:absolute; left:-3px; top:34px; width:7px; height:7px;
+  border-radius:50%; background:var(--bg); border:1.5px solid var(--accent)}
+@media (max-width:720px){
+  .chapters::before{display:none}
+  .ch{padding-left:0}
+  .ch::before{display:none}
+}
+
+/* ---------- 7. hero entrance holding state ------------------
+   Only under html.m-wait, which the head script adds and removes
+   after 2.5s whatever happens, and the motion script removes as
+   soon as it has taken over. Nothing below the fold is held. */
+html.m-wait .stage .kick,
+html.m-wait .stage .big .mw>i,
+html.m-wait .stage .lede,
+html.m-wait .stage .ctas>*,
+html.m-wait .stage .flist li,
+html.m-wait .stage .fart,
+html.m-wait .stage .fcards>*{visibility:hidden}
+html.m-wait .big span .ul{transform:scaleX(0)}
+
+/* ============================================================
+   THE TRACE  ·  the page's one pinned scroll moment
+   Five beats: the wrong number, two clean layers, a failing
+   check, and the rule that names the cause. The markup ships
+   every plate in its final state, so with no JS, no GSAP or
+   reduced motion the diagram reads complete and still.
+   ============================================================ */
+/* no overflow clipping here: ScrollTrigger pins with position:fixed,
+   and a clipping ancestor would break the pin */
+#trace{border-top:1px solid var(--line); padding-block:0}
+.tr-pin{min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+  padding-block:72px 56px}
+.tr-head{display:flex; flex-direction:column; gap:10px; margin-bottom:24px}
+.tr-head h2{font-size:clamp(25px,3.1vw,40px); max-width:32ch}
+.tr-grid{display:grid; grid-template-columns:minmax(0,1fr) 304px; gap:26px; align-items:stretch}
+.tr-plates{display:flex; flex-direction:column; gap:12px; min-width:0;
+  position:relative; padding-left:26px}
+.tr-rail{position:absolute; left:7px; top:18px; bottom:18px; width:2px;
+  background:color-mix(in srgb,var(--line) 75%,transparent); border-radius:2px}
+.tr-rail>i{display:block; width:100%; height:100%; transform-origin:50% 0;
+  background:linear-gradient(180deg,var(--accent),var(--signal)); border-radius:2px}
+.tr-plate{position:relative; display:grid;
+  grid-template-columns:104px minmax(0,1fr) auto; gap:16px; align-items:center;
+  padding:17px 20px; border:1px solid var(--line); border-radius:9px;
+  background:var(--surface); box-shadow:var(--shadow);
+  transition:border-color 340ms ease, box-shadow 340ms ease}
+.tr-plate .tbar{position:absolute; left:0; top:0; bottom:0; width:3px;
+  border-radius:9px 0 0 9px; background:var(--line);
+  transition:background-color 340ms ease, width 340ms var(--e-out)}
+.tr-plate .tl{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted)}
+.tr-plate .tn{font-family:var(--mono); font-size:15px; color:var(--ink); font-weight:500;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tr-plate .tv{font-family:var(--mono); font-size:12.5px; color:var(--muted);
+  white-space:nowrap; transition:color 340ms ease}
+.tr-plate .tv b{font-weight:500}
+.tr-plate[data-state="flag"] .tbar{background:var(--amber)}
+.tr-plate[data-state="flag"] .tv{color:var(--amber)}
+.tr-plate[data-state="flag"]{border-color:color-mix(in srgb,var(--amber) 42%,var(--line))}
+.tr-plate[data-state="pass"] .tbar{background:var(--accent)}
+.tr-plate[data-state="pass"] .tv{color:var(--accent)}
+.tr-plate[data-state="fail"] .tbar{background:var(--signal)}
+.tr-plate[data-state="fail"] .tv{color:var(--signal)}
+.tr-plate[data-state="fail"]{border-color:color-mix(in srgb,var(--signal) 42%,var(--line))}
+.tr-plate[data-state="cause"]{border-color:var(--signal);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--signal) 28%,transparent),
+             0 16px 40px -18px color-mix(in srgb,var(--signal) 45%,transparent)}
+.tr-plate[data-state="cause"] .tbar{background:var(--signal); width:4px}
+.tr-plate[data-state="cause"] .tv{color:var(--signal); font-weight:600}
+.tr-sql{grid-column:1/-1; font-family:var(--mono); font-size:11.5px; line-height:1.75;
+  color:var(--muted); border-top:1px dashed var(--line); padding-top:9px; margin-top:2px}
+.tr-sql b{color:var(--signal); font-weight:600}
+.tr-sql em{font-style:normal; color:var(--accent)}
+.tr-read{border:1px solid var(--line); border-radius:9px; background:var(--surface);
+  padding:19px; display:flex; flex-direction:column}
+.tr-read .trk{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--accent)}
+.tr-read .trt{font-family:var(--display); font-weight:700; font-size:17.5px; margin-top:9px;
+  line-height:1.25; letter-spacing:-.01em}
+.tr-read .trd{font-size:13.5px; color:var(--muted); margin-top:10px; line-height:1.6}
+.tr-steps{display:flex; gap:5px; margin-top:auto; padding-top:22px}
+.tr-steps i{height:3px; flex:1; border-radius:2px;
+  background:color-mix(in srgb,var(--line) 85%,transparent);
+  transition:background-color 320ms ease}
+.tr-steps i.on{background:var(--accent)}
+.tr-foot{margin-top:20px; font-size:13px; color:var(--muted); max-width:72ch}
+@media (max-width:900px){
+  .tr-grid{grid-template-columns:minmax(0,1fr); gap:20px}
+  .tr-read{position:static}
+  .tr-pin{min-height:0; padding-block:52px}
+  .tr-plates{padding-left:18px}
+  .tr-rail{left:4px}
+  .tr-plate{grid-template-columns:76px minmax(0,1fr); padding:11px 13px; gap:10px}
+  .tr-plate .tv{grid-column:2; justify-self:start}
+}
+/* live mode only: a plate the trace has not reached yet sits quiet, so
+   the page never shows an answer before the agent has it */
+#trace[data-live="1"] .tr-plate{transition:opacity 340ms ease, border-color 340ms ease, box-shadow 340ms ease}
+#trace[data-live="1"] .tr-plate[data-state=""]{opacity:.42}
+#trace[data-live="1"] .tr-plate[data-state=""] .tv{opacity:0}
+/* live mode only: the SQL waits for the beat that explains it */
+#trace[data-live="1"] .tr-sql{
+  opacity:0; max-height:0; padding-top:0; margin-top:0; border-top-color:transparent;
+  overflow:hidden;
+  transition:opacity 400ms var(--e-out), max-height 400ms var(--e-out),
+             padding-top 400ms var(--e-out)}
+#trace[data-live="1"] .tr-sql.show{
+  opacity:1; max-height:140px; padding-top:9px; border-top-color:var(--line)}
+</style>
 </head>
 <body>
 <header class="stage" id="top">
@@ -1173,7 +1419,7 @@ section{scroll-margin-top:72px}
   <div class="fbody">
     <div class="ftext">
       <div class="kick">AI engineer &nbsp;&nbsp; M.S. Data Science, University of Maryland</div>
-      <h1 class="big">Agents that find<br><span>what broke.</span></h1>
+      <h1 class="big" aria-label="Agents that find what broke."><span class="mw" aria-hidden="true"><i>Agents that find</i></span><br><span><span class="mw" aria-hidden="true"><i>what broke.</i></span><i class="ul" aria-hidden="true"></i></span></h1>
       <p class="lede">I build multi-agent systems that trace a wrong number on a report back to the SQL that caused it, and the runtime that applies the fix only after a person approves it.</p>
       <div class="ctas">
         <a class="cta-dark lg" href="#triage">See the work <span class="arrowc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
@@ -1220,7 +1466,6 @@ section{scroll-margin-top:72px}
 <!-- ========== EQUATION ========== -->
 <section id="equation" class="alt"><div class="wrap">
   <div class="sechead">
-    <div class="lbl">Where I start</div>
     <h2>The most interesting line in AI right now</h2>
   </div>
 
@@ -1278,7 +1523,6 @@ section{scroll-margin-top:72px}
 <!-- ========== STORY ========== -->
 <section id="story"><div class="wrap">
   <div class="sechead">
-    <div class="lbl">How I got here</div>
     <h2>One thread, oldest to latest</h2>
   </div>
   <figure class="cx " id="cxThread">
@@ -1342,7 +1586,6 @@ section{scroll-margin-top:72px}
 <!-- ========== KRISHI MITRA ========== -->
 <section id="krishi" class="alt"><div class="wrap">
   <div class="sechead">
-    <div class="lbl">Where it started: Krishi Mitra</div>
     <h2>Ask it in your own language</h2>
     <p class="muted" style="max-width:66ch">The answers farmers need already exist on government sites, written in bureaucratic English and spread across a dozen portals. Krishi Mitra takes a question in Hindi, Marathi or English, pulls passages only from trusted sources, and has a fine-tuned 3B model answer in the same language with citations, on hardware a village office already owns. Pick a language and a question.</p>
   </div>
@@ -1364,11 +1607,11 @@ section{scroll-margin-top:72px}
     </div>
 
     <div class="km-pipe" id="kmPipe">
-      <div class="km-stage" data-n="1"><h4>Understand the question</h4><div class="d">Detect the language and turn the question into search queries.</div><div class="v" id="kmV1"></div></div>
-      <div class="km-stage" data-n="2"><h4>Search, then keep only trusted sources</h4><div class="d">SearXNG meta-search; every result is scored for source reliability before anything reaches the model.</div><div class="km-srcs" id="kmSrcs"></div></div>
-      <div class="km-stage" data-n="3"><h4>Ground the answer</h4><div class="d">The passages that answer the question are handed to the model as context.</div><div class="v" id="kmV3"></div></div>
-      <div class="km-stage" data-n="4"><h4>Answer in the same language</h4><div class="d">Fine-tuned LLaMA 3.2 3B, quantized to 4 bits with llama.cpp so it runs on an ordinary laptop CPU.</div><div class="km-chip"><span>3B params</span><span>Q4 GGUF</span><span>no GPU</span><span>no cloud</span></div></div>
-      <div class="km-stage" data-n="5"><h4>Show where it came from</h4><div class="d">Every claim carries a citation to a source above. Hover a number to see it.</div><div class="v" id="kmV5"></div></div>
+      <div class="km-stage" data-n="1"><h3>Understand the question</h3><div class="d">Detect the language and turn the question into search queries.</div><div class="v" id="kmV1"></div></div>
+      <div class="km-stage" data-n="2"><h3>Search, then keep only trusted sources</h3><div class="d">SearXNG meta-search; every result is scored for source reliability before anything reaches the model.</div><div class="km-srcs" id="kmSrcs"></div></div>
+      <div class="km-stage" data-n="3"><h3>Ground the answer</h3><div class="d">The passages that answer the question are handed to the model as context.</div><div class="v" id="kmV3"></div></div>
+      <div class="km-stage" data-n="4"><h3>Answer in the same language</h3><div class="d">Fine-tuned LLaMA 3.2 3B, quantized to 4 bits with llama.cpp so it runs on an ordinary laptop CPU.</div><div class="km-chip"><span>3B params</span><span>Q4 GGUF</span><span>no GPU</span><span>no cloud</span></div></div>
+      <div class="km-stage" data-n="5"><h3>Show where it came from</h3><div class="d">Every claim carries a citation to a source above. Hover a number to see it.</div><div class="v" id="kmV5"></div></div>
     </div>
   </div>
 
@@ -1381,11 +1624,71 @@ section{scroll-margin-top:72px}
   <p class="km-note">A replay, not the live system: the questions and answers here were written from the official sources shown, to illustrate the pipeline. In Krishi Mitra the search runs live and the fine-tuned model writes the answer. The four numbers come from our pilot and published evaluation.</p>
 </div></section>
 
+<!-- ========== THE TRACE: the one pinned scroll moment ========== -->
+<section id="trace"><div class="wrap">
+  <div class="tr-pin">
+    <div class="tr-head">
+      <h2>Twelve tables, four layers. The trace runs backwards.</h2>
+    </div>
+
+    <div class="tr-grid">
+      <div class="tr-plates">
+        <div class="tr-rail" aria-hidden="true"><i></i></div>
+
+        <div class="tr-plate" data-state="flag">
+          <span class="tbar" aria-hidden="true"></span>
+          <span class="tl">Report</span>
+          <span class="tn">rpt_regional_summary</span>
+          <span class="tv">a number looks wrong</span>
+        </div>
+
+        <div class="tr-plate" data-state="pass">
+          <span class="tbar" aria-hidden="true"></span>
+          <span class="tl">Marts</span>
+          <span class="tn">mart_customer_revenue</span>
+          <span class="tv">checks pass</span>
+        </div>
+
+        <div class="tr-plate" data-state="pass">
+          <span class="tbar" aria-hidden="true"></span>
+          <span class="tl">Intermediate</span>
+          <span class="tn">int_order_items</span>
+          <span class="tv">checks pass</span>
+        </div>
+
+        <div class="tr-plate" data-state="cause">
+          <span class="tbar" aria-hidden="true"></span>
+          <span class="tl">Staging</span>
+          <span class="tn">stg_lineitem</span>
+          <span class="tv">row count fails</span>
+          <div class="tr-sql show"><b>row count</b> fails &nbsp;&middot;&nbsp; nulls pass &nbsp;&middot;&nbsp; totals pass<br><em>the filter in this procedure drops rows the layers above it need</em></div>
+        </div>
+
+        <div class="tr-plate" data-state="pass">
+          <span class="tbar" aria-hidden="true"></span>
+          <span class="tl">Source</span>
+          <span class="tn">raw.lineitem</span>
+          <span class="tv">checks pass</span>
+        </div>
+      </div>
+
+      <aside class="tr-read" aria-live="polite">
+        <div class="trk">The cause</div>
+        <div class="trt">Its own input is clean, so the damage starts here.</div>
+        <div class="trd">raw.lineitem passes. The first failing table whose inputs all pass is where the damage starts. A rule-based checker decides that, not the model.</div>
+        <div class="tr-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      </aside>
+    </div>
+
+    <p class="tr-foot">This is one of three answers the agent can give: a bad change to a procedure, bad data arriving at a source, or nothing actually wrong. Either way a person decides what happens next, and the recorded session below stops where they did.</p>
+  </div>
+</div></section>
+
 <!-- ========== TRIAGE ========== -->
 <section id="triage"><div class="wrap">
   <div class="tri-top">
   <div class="sechead">
-    <div class="lbl">Interactive · replay of a recorded session</div>
+    <div class="lbl live">Interactive replay of a recorded session</div>
     <h2>A number on the report is wrong. Watch the on-call agent work the ticket.</h2>
     <div class="origin">
       <p>First built at Allegis on Snowflake Cortex, then rebuilt in the open on a real SQL warehouse: <a href="https://github.com/dhruvdubey3123/pipeline-triage-graph">pipeline-triage-graph</a>, with <a href="#harness">Keel</a> applying the fixes. Below is a recorded session, played back step by step. It stops where a person decided, so the two decisions are yours.</p>
@@ -1513,7 +1816,6 @@ section{scroll-margin-top:72px}
 <!-- ========== LIVE RISK ENGINE ========== -->
 <section id="risk"><div class="wrap">
   <div class="sechead">
-    <div class="lbl">Where I started: anomaly detection</div>
     <h2>A login, scored while you watch</h2>
     <p class="muted" style="max-width:64ch">Before agents, I built risk-based authentication at Fortytwo Labs. An autoencoder learns what one person's normal logins look like and rebuilds each new login through a 4-number bottleneck. Normal behaviour comes back almost unchanged. An attacker's does not, and the rebuild error becomes the risk score. Try an attack.</p>
   </div>
@@ -1558,7 +1860,6 @@ section{scroll-margin-top:72px}
 <!-- ========== SYSTEMS ========== -->
 <section id="systems" class="alt"><div class="wrap">
   <div class="sechead">
-    <div class="lbl">Builds</div>
     <h2>Systems</h2>
     <p class="muted" style="max-width:62ch">Every number here comes from a real run: a pilot, a published eval, or a benchmark you can rerun from the repo.</p>
   </div>
@@ -1689,7 +1990,6 @@ section{scroll-margin-top:72px}
 <!-- ========== CONTACT ========== -->
 <section id="contact"><div class="wrap">
   <div class="sechead">
-    <div class="lbl">Get in touch</div>
     <h2>Contact</h2>
     <p class="muted" style="max-width:58ch">I build AI agents a team can trust in production: they trace the cause, draft the fix, prove it on a rehearsal copy, and wait for a human yes. If your team ships LLM systems where evaluation and reliability matter as much as the demo, let's talk.</p>
   </div>
@@ -3125,5 +3425,360 @@ shown(0);loop(step);
 })();
 </script>
 
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script id="motionjs">
+/* ============================================================
+   MOTION SYSTEM  ·  GSAP 3 + ScrollTrigger (vendored, no CDN)
+   ------------------------------------------------------------
+   Rules this file holds itself to:
+   1. Nothing is hidden by CSS. Every from-state is set here, in JS,
+      after GSAP is confirmed loaded, so a failed script leaves the
+      page complete rather than blank.
+   2. Every reveal ends with clearProps, so CSS keeps control of
+      hover and press once the element has arrived.
+   3. One easing and duration system: power3/power4.out for
+      entrances, scrub 0.9-1.1 for anything tied to scroll.
+   4. Reduced motion gets the final state immediately, not a
+      shorter animation. No ScrollTriggers are built at all.
+   5. No smooth-scroll engine. Native scroll is kept so keyboard,
+      anchors and scroll restoration behave; the cinematic feel
+      comes from scrubbed timelines, not from inertia.
+   6. Scroll-linked motion lives only in the hero and in #trace,
+      its own section. Everything else reveals once and stays put.
+   ============================================================ */
+(function () {
+  var g = window.gsap, ST = window.ScrollTrigger;
+  var QUIET = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var COARSE = matchMedia('(pointer: coarse)').matches;
+  var replace = null;
+
+  /* ---------- 0. reading position, with a tick per chapter ----
+     Runs with or without GSAP. Hidden entirely under reduced
+     motion, since a bar that tracks the scroll is motion. */
+  (function rail() {
+    if (QUIET) return;
+    var r = document.createElement('div');
+    r.className = 'srail';
+    var fill = document.createElement('i');
+    r.appendChild(fill);
+    var ids = ['equation', 'story', 'krishi', 'trace', 'triage', 'harness', 'risk', 'systems', 'contact'];
+    var ticks = [];
+    ids.forEach(function (id) {
+      if (!document.getElementById(id)) return;
+      var u = document.createElement('u');
+      r.appendChild(u);
+      ticks.push({ el: u, id: id });
+    });
+    document.body.appendChild(r);
+
+    function place() {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      ticks.forEach(function (t) {
+        var s = document.getElementById(t.id);
+        if (!s) return;
+        var top = s.getBoundingClientRect().top + scrollY;
+        t.el.style.left = Math.min(99.6, Math.max(0, (top / (h || 1)) * 100)) + '%';
+        t.top = top;
+      });
+    }
+    function draw() {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      fill.style.transform = 'scaleX(' + Math.min(1, Math.max(0, h > 0 ? scrollY / h : 0)) + ')';
+      var m = scrollY + innerHeight * 0.45;
+      ticks.forEach(function (t) { t.el.classList.toggle('on', m >= (t.top || 0)); });
+    }
+    var pending = false;
+    addEventListener('scroll', function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; draw(); });
+    }, { passive: true });
+    addEventListener('resize', function () { place(); draw(); }, { passive: true });
+    addEventListener('load', function () { place(); draw(); });
+    replace = function () { place(); draw(); };
+    place(); draw();
+  })();
+
+  /* if the motion layer is not going to run, release the hero at once */
+  if (!g || !ST || QUIET) {
+    document.documentElement.classList.remove('m-wait');
+    return;
+  }
+  g.registerPlugin(ST);
+  g.defaults({ ease: 'power3.out', duration: 0.85 });
+  ST.addEventListener('refresh', function () { if (replace) replace(); });
+
+  var HIDDEN = [];
+  function hide(t, vars) { g.set(t, vars); HIDDEN.push(t); }
+  /* Every reveal hands the element back to CSS when it lands. The list is
+     explicit: clearProps:'all' wipes the whole style attribute, and several
+     paragraphs on this page carry an inline max-width that sets their
+     measure. */
+  function arrive(vars) {
+    vars.clearProps = 'transform,opacity,visibility,filter';
+    return vars;
+  }
+
+  /* ---------- 1. masked words ---------------------------------
+     One accessible name stays on the element; the split pieces
+     are hidden from assistive tech. */
+  function splitWords(el) {
+    if (el.dataset.split) return el.querySelectorAll('.mw>i');
+    var text = (el.textContent || '').trim();
+    if (!text) return [];
+    var words = text.split(/\s+/);
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var m = document.createElement('span');
+      m.className = 'mw';
+      m.setAttribute('aria-hidden', 'true');
+      var inner = document.createElement('i');
+      inner.textContent = w;
+      m.appendChild(inner);
+      el.appendChild(m);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    el.dataset.split = '1';
+    return el.querySelectorAll('.mw>i');
+  }
+
+  /* ---------- 2. hero entrance --------------------------------
+     The one orchestrated load sequence. The header, the side rail
+     and the resume link are never hidden, so the page is usable
+     before this finishes. */
+  (function heroEnter() {
+    var stage = document.getElementById('top');
+    if (!stage) return;
+    var kick = stage.querySelector('.kick'),
+        h1 = stage.querySelector('.big'),
+        lede = stage.querySelector('.lede'),
+        ctas = stage.querySelectorAll('.ctas > *'),
+        chips = stage.querySelectorAll('.flist li'),
+        art = stage.querySelector('.fart'),
+        cards = stage.querySelectorAll('.fcards > *'),
+        ul = stage.querySelector('.big .ul'),
+        lines = stage.querySelectorAll('.big .mw > i');
+
+    if (kick) hide(kick, { y: 10, autoAlpha: 0 });
+    if (lines.length) hide(lines, { yPercent: 108, autoAlpha: 0 });
+    if (ul) hide(ul, { scaleX: 0 });
+    if (lede) hide(lede, { y: 16, autoAlpha: 0 });
+    if (ctas.length) hide(ctas, { y: 14, autoAlpha: 0 });
+    if (chips.length) hide(chips, { x: 10, autoAlpha: 0 });
+    if (art) hide(art, { autoAlpha: 0, filter: 'blur(7px)' });
+    if (cards.length) hide(cards, { y: 26, autoAlpha: 0 });
+
+    /* GSAP now owns the from-states, so the CSS holding class goes */
+    document.documentElement.classList.remove('m-wait');
+
+    var tl = g.timeline({ delay: 0.1, defaults: { ease: 'power4.out' } });
+    if (art) tl.to(art, arrive({ autoAlpha: 1, filter: 'blur(0px)', duration: 1.15, ease: 'expo.out' }), 0);
+    if (kick) tl.to(kick, arrive({ y: 0, autoAlpha: 1, duration: 0.6 }), 0.05);
+    if (lines.length) tl.to(lines, arrive({ yPercent: 0, autoAlpha: 1, duration: 0.95, stagger: 0.11 }), 0.14);
+    if (ul) tl.to(ul, arrive({ scaleX: 1, duration: 0.72, ease: 'power3.inOut' }), 0.66);
+    if (lede) tl.to(lede, arrive({ y: 0, autoAlpha: 1, duration: 0.9 }), 0.44);
+    if (cards.length) tl.to(cards, arrive({ y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.08 }), 0.5);
+    if (ctas.length) tl.to(ctas, arrive({ y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.07 }), 0.56);
+    if (chips.length) tl.to(chips, arrive({ x: 0, autoAlpha: 1, duration: 0.6, stagger: 0.05 }), 0.68);
+
+    /* the board drifts as the hero leaves, so the page reads as one
+       surface rather than stacked blocks. Under 40px of travel. */
+    if (art && !COARSE) {
+      g.to(art, {
+        y: -34, ease: 'none',
+        scrollTrigger: {
+          trigger: stage, start: 'top top', end: 'bottom top',
+          scrub: 1.1, invalidateOnRefresh: true
+        }
+      });
+    }
+  })();
+
+  /* ---------- 3. headings: masked words rise ------------------ */
+  g.utils.toArray('section .sechead h2, #trace .tr-head h2').forEach(function (h) {
+    var words = splitWords(h);
+    if (!words.length) return;
+    hide(words, { yPercent: 106, autoAlpha: 0 });
+    g.to(words, arrive({
+      yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'power4.out', stagger: 0.045,
+      scrollTrigger: { trigger: h, start: 'top 84%', once: true }
+    }));
+  });
+
+  /* ---------- 4. supporting copy: a shorter, quieter move ----- */
+  g.utils.toArray('section .sechead > .lbl, #trace .tr-head > .lbl, section .sechead > p, .origin, .cx-lead, .how-h, .tr-foot')
+    .forEach(function (el) {
+      hide(el, { y: 12, autoAlpha: 0 });
+      g.to(el, arrive({
+        y: 0, autoAlpha: 1, duration: 0.75,
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+      }));
+    });
+
+  /* ---------- 5. the working exhibits ------------------------
+     These are the point of the page, so they rise and settle.
+     No scale: several of them measure themselves to size a
+     canvas, and a scaled box measures wrong. No blur either:
+     they are the largest elements on the page. */
+  g.utils.toArray('.eqcard, .cx, .km, .km-ctl, .oc, .kl, .risk, .how-grid, .cgrid, .life, .hx-stats, .heal, .attn')
+    .forEach(function (el) {
+      hide(el, { y: 24, autoAlpha: 0 });
+      g.to(el, arrive({
+        y: 0, autoAlpha: 1, duration: 1, ease: 'power4.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+      }));
+    });
+
+  /* ---------- 6. groups that read as a list ------------------- */
+  [['.chapters', '.ch', 0.08], ['.systems', '.sys', 0.055],
+   ['.km-stats', '.km-stats > div', 0.06], ['.gcard.stats', '.st', 0.07],
+   ['.eqparts', '.part', 0.05], ['.thoughts', 'p', 0.09]]
+    .forEach(function (pair) {
+      g.utils.toArray(pair[0]).forEach(function (group) {
+        var items = group.querySelectorAll(pair[1]);
+        if (!items.length) return;
+        hide(items, { y: 20, autoAlpha: 0 });
+        g.to(items, arrive({
+          y: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out', stagger: pair[2],
+          scrollTrigger: { trigger: group, start: 'top 86%', once: true }
+        }));
+      });
+    });
+
+  /* measured figures arrive as a row, which is what they are */
+  g.utils.toArray('.figs, .funnel').forEach(function (row) {
+    if (!row.children.length) return;
+    hide(row.children, { y: 7, autoAlpha: 0 });
+    g.to(row.children, arrive({
+      y: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out', stagger: 0.04,
+      scrollTrigger: { trigger: row, start: 'top 94%', once: true }
+    }));
+  });
+
+  /* ---------- 7. the trace: the page's one pinned moment ------
+     Scrubbed through five beats over about two and a half
+     screens. The motion carries the checker's actual rule: the
+     damage starts at the first failing table whose own inputs
+     all pass. On a phone nothing is pinned. */
+  (function trace() {
+    var sec = document.getElementById('trace');
+    if (!sec) return;
+    var plates = g.utils.toArray('#trace .tr-plate'),
+        rail = sec.querySelector('.tr-rail > i'),
+        sql = sec.querySelector('.tr-sql'),
+        kEl = sec.querySelector('.tr-read .trk'),
+        tEl = sec.querySelector('.tr-read .trt'),
+        dEl = sec.querySelector('.tr-read .trd'),
+        steps = g.utils.toArray('#trace .tr-steps i');
+    if (!plates.length) return;
+
+    var BEATS = [
+      { k: 'The ticket',
+        t: 'One number on the regional summary is wrong.',
+        d: 'The analyst cannot say which job broke, and neither can the agent yet. All it has is the report.',
+        states: ['flag', '', '', '', ''],
+        vals: ['a number looks wrong', '', '', '', ''] },
+      { k: 'One layer back',
+        t: 'The marts layer passes every check.',
+        d: 'Row counts, nulls and totals all hold here, so nothing was broken at this layer. Keep walking upstream.',
+        states: ['flag', 'pass', '', '', ''],
+        vals: ['a number looks wrong', 'checks pass', '', '', ''] },
+      { k: 'One layer back',
+        t: 'The intermediate layer passes too.',
+        d: 'Same answer again. Every passing layer rules out procedures a person would otherwise have opened one by one.',
+        states: ['flag', 'pass', 'pass', '', ''],
+        vals: ['a number looks wrong', 'checks pass', 'checks pass', '', ''] },
+      { k: 'A failing check',
+        t: 'stg_lineitem fails its row-count check.',
+        d: 'A filter in the staging procedure drops rows it should keep, so every table built on top of it is short.',
+        states: ['flag', 'pass', 'pass', 'fail', ''], sql: true,
+        vals: ['a number looks wrong', 'checks pass', 'checks pass', 'row count fails', ''] },
+      { k: 'The cause',
+        t: 'Its own input is clean, so the damage starts here.',
+        d: 'raw_lineitem passes. The first failing table whose inputs all pass is where the damage starts. A rule-based checker decides that, not the model.',
+        states: ['flag', 'pass', 'pass', 'cause', 'pass'], sql: true,
+        vals: ['a number looks wrong', 'checks pass', 'checks pass', 'the damage starts here', 'checks pass'] }
+    ];
+
+    var last = -1;
+    function render(i) {
+      if (i === last) return;
+      last = i;
+      var b = BEATS[i];
+      b.states.forEach(function (s, n) {
+        var pl = plates[n];
+        if (!pl) return;
+        pl.setAttribute('data-state', s);
+        var v = pl.querySelector('.tv');
+        if (v && b.vals) v.textContent = b.vals[n] || '';
+      });
+      if (kEl) kEl.textContent = b.k;
+      if (tEl) tEl.textContent = b.t;
+      if (dEl) dEl.textContent = b.d;
+      if (sql) sql.classList.toggle('show', !!b.sql);
+      steps.forEach(function (s, n) { s.classList.toggle('on', n <= i); });
+    }
+    function beatFor(p) {
+      return Math.min(BEATS.length - 1, Math.max(0, Math.floor(p * BEATS.length * 0.9999)));
+    }
+    function finish() { render(BEATS.length - 1); if (rail) g.set(rail, { scaleY: 1 }); }
+
+    sec.setAttribute('data-live', '1');
+    plates.forEach(function (p) { p.setAttribute('data-state', ''); });
+    if (rail) g.set(rail, { scaleY: 0 });
+    render(0);
+
+    var mm = g.matchMedia();
+    mm.add('(min-width: 901px)', function () {
+      last = -1; render(0);
+      var tl = g.timeline({
+        scrollTrigger: {
+          trigger: sec, start: 'top top',
+          end: function () { return '+=' + Math.round(innerHeight * 2.4); },
+          pin: sec.querySelector('.tr-pin'), anticipatePin: 1, scrub: 0.9,
+          invalidateOnRefresh: true,
+          onUpdate: function (self) { render(beatFor(self.progress)); }
+        }
+      });
+      if (rail) tl.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0);
+      return finish;
+    });
+    mm.add('(max-width: 900px)', function () {
+      last = -1; render(0);
+      var tl = g.timeline({
+        scrollTrigger: {
+          trigger: sec, start: 'top 88%', end: 'bottom 55%', scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: function (self) { render(beatFor(self.progress)); }
+        }
+      });
+      if (rail) tl.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0);
+      return finish;
+    });
+  })();
+
+  /* ---------- 8. failsafes ------------------------------------
+     Refresh after load and after webfonts settle, since both
+     change where sections start. Then one check: anything that
+     is in view and still invisible had its tween fail, so give
+     it back to CSS. */
+  addEventListener('load', function () { ST.refresh(); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { ST.refresh(); });
+  }
+  setTimeout(function () {
+    HIDDEN.forEach(function (t) {
+      g.utils.toArray(t).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;      /* not its turn yet */
+        var cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || +cs.opacity === 0) g.set(el, { clearProps: 'all' });
+      });
+    });
+  }, 3500);
+})();
+</script>
 </body>
 </html>
