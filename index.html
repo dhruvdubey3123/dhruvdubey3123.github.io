@@ -2306,6 +2306,22 @@ header.compact{height:68px;margin-bottom:-68px}
  .guideJump{font-size:14px}
  .routes .currentRun{stroke-width:1.1}
 }
+#map .questionBar{position:relative}
+#queryTimer{position:absolute;bottom:-1px;left:0;width:100%;height:2px;transform-origin:left center;background:linear-gradient(90deg,transparent,var(--amber));pointer-events:none}
+#map .starlink{color:var(--muted);font-size:clamp(12px,1vw,15px);background:color-mix(in srgb,var(--bg) 77%,transparent)}
+#map .starlink.mainStar{color:var(--amber);font-size:clamp(17px,1.38vw,22px);font-weight:600;letter-spacing:-.032em;pointer-events:auto}
+.detailTerm{position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap;color:var(--ink);font:500 clamp(12px,.94vw,15px)/1.3 Mono;letter-spacing:-.023em;z-index:3;padding:2px 3px;background:color-mix(in srgb,var(--bg) 76%,transparent);text-shadow:0 1px 3px var(--bg);will-change:opacity,transform}
+#map #universe{aspect-ratio:1.53;min-height:444px}
+#map .questionBar select{min-width:0;max-width:calc(100% - 182px)}
+#map .questionBar select:focus-visible{outline-offset:1px}
+@media(max-width:600px){
+ #map #universe{aspect-ratio:.86;min-height:402px;max-height:530px}
+ #map .questionBar select{max-width:100%;text-align:center}
+ #map .starlink{font-size:11px;padding:3px 2px}
+ #map .starlink.mainStar{font-size:15px}
+ .detailTerm{font-size:11px;padding:1px 2px}
+}
+@media(max-width:365px){.detailTerm{font-size:10px}#map .starlink{font-size:10px}}
 </style></head>
 <body>
 <div id="home"></div><header><div class="bound navline">
@@ -2334,13 +2350,13 @@ header.compact{height:68px;margin-bottom:-68px}
 <div class="maphead"><div class="eyebrow">Embedding space &nbsp; / &nbsp; 5 projects + 3 roles</div><h2>My work <em>in motion.</em></h2></div>
 <div class="matchGrid">
 <div class="spaceframe">
-<div class="questionBar"><select id="questionPick" aria-label="Choose a question about my work"></select><div><button id="prevQ" aria-label="Previous question">←</button><button id="autoMap" aria-label="Pause questions">Ⅱ</button><button id="nextQ" aria-label="Next question">→</button><button id="resetView" aria-label="Reset view" title="Reset view">↺</button></div></div>
+<div class="questionBar"><i id="queryTimer" aria-hidden="true"></i><select id="questionPick" aria-label="Choose a question about my work"></select><div><button id="prevQ" aria-label="Previous question">←</button><button id="autoMap" aria-label="Pause questions">Ⅱ</button><button id="nextQ" aria-label="Next question">→</button><button id="resetView" aria-label="Reset view" title="Reset view">↺</button></div></div>
 <div id="universe" tabindex="0" role="region" aria-label="3D embedding of my work. Drag or use the arrow keys to rotate. Press Home to reset. Select a name to read more."><canvas id="tracks" aria-hidden="true"></canvas><div id="orbit"></div><button type="button" id="emitQuery" aria-label="Replay the selected query" title="Replay query"></button></div><div class="embFoot"><small>12D → 3D &nbsp; / &nbsp; Metric MDS</small><span>Drag to rotate · Select a name to explore</span></div>
 </div>
 <div class="resultMap">
 <div class="eyebrow">Attention weight &nbsp; / &nbsp; <span id="mapWeight"></span></div><h3 id="mapTitle"></h3><p id="mapText"></p><div id="parts"></div><strong id="mapScore"></strong><a href="#work" id="mapLink">Explore this work &nbsp;↘</a>
 </div></div>
-<p class="howStars">Each cloud represents a project or role. Choose a question and follow the gold pulse to its strongest match. Tap the glowing point to replay. <a href="#attention">How the weights work ↓</a></p>
+<p class="howStars">Questions cycle automatically. Follow the gold pulse to the closest match, then watch it unfold into five parts. Tap the glowing point to replay. <a href="#attention">How the weights work ↓</a></p>
 <div class="bound figures">
 <a href="#allegis"><strong>65<span>%</span></strong>Less time to diagnose at Allegis</a>
 <a href="#research"><strong>85</strong>Research codebases reproduced</a>
@@ -2366,7 +2382,7 @@ header.compact{height:68px;margin-bottom:-68px}
   </div>
   <div><div class="qtop"><span>Attention weights</span><output id="qVector"></output></div><div id="weights"></div></div>
  </div>
- <p class="explain">I scored each project and role from 0 to 2 across 12 topics. The map uses multidimensional scaling to approximate the distances between normalized topic vectors in three dimensions. Each cloud surrounds one vector. For attention, the original scores form the keys. Each query assigns 4 to the main topic, 2 to a related topic if present and 0 elsewhere. I used one-hot vectors for the values, so the equation returns these eight weights. <span id="mix"></span></p><a class="plotGo" href="#work">Explore the projects &nbsp;↓</a>
+ <p class="explain">I scored each project and role from 0 to 2 across 12 topics. The map uses multidimensional scaling to approximate the distances between normalized topic vectors in three dimensions. Each cloud surrounds one vector. The selected cloud moves forward for a closer look. Its five labels describe the work and don’t affect the weights. For attention, the original scores form the keys. Each query assigns 4 to the main topic, 2 to a related topic if present and 0 elsewhere. I used one-hot vectors for the values, so the equation returns these eight weights. <span id="mix"></span></p><a class="plotGo" href="#work">Explore the projects &nbsp;↓</a>
 </section>
 <section id="work" class="bound chapter">
 <div class="eyebrow">01 &nbsp;/&nbsp; Five projects</div><h2>How my projects <em>work.</em></h2><div id="journey" aria-label="Jump to a project"></div><article class="story" id="triage"><div class="lead"></div><div class="demo"></div></article><article class="story" id="harness"><div class="lead"></div><div class="demo"></div></article><article class="story" id="krishi"><div class="lead"></div><div class="demo">  <div class="km-ctl">
@@ -3026,11 +3042,20 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
  const space=$('#universe'),orb=$('#orbit'),canvas=$('#tracks'),c=canvas.getContext('2d');
  const names=['Pipeline Triage','Keel','Krishi Mitra','Login risk','Plant health','Allegis','UMD research','Fortytwo'];
  const ids=['triage','harness','krishi','risk','plant','allegis','maryland','fortytwo'];
- const questions=['Why is this report wrong?','Can a crashed agent resume safely?','Which policy helps pay for irrigation?','Is this login unusual for this user?','Can a camera spot a diseased leaf?','What broke this Power BI dashboard?','Can we reproduce a paper’s results?','Which sign-ins fall outside usual clusters?'];
+ const questions=['Why is this number on the report wrong?','Can a crashed agent resume safely?','Which policy helps pay for irrigation?','Is this login unusual for this user?','Can a camera spot a diseased leaf?','What broke this Power BI dashboard?','Can we reproduce a paper’s results?','Which sign-ins fall outside usual clusters?'];
  const features=['SQL','recovery','retrieval','per user','vision','Power BI','replication','clustering','agents','reports','crops','logins'];
  const topics=[[0,9],[1,8],[2,10],[3,11],[4,10],[5,9],[6],[7,11]];
  const keys=[[2,0,0,0,0,0,0,0,2,2,0,0],[1,2,0,0,0,0,0,0,2,1,0,0],[0,0,2,0,0,0,0,0,0,0,2,0],[0,0,0,2,0,0,0,0,0,0,0,2],[0,0,0,0,2,0,0,0,0,0,2,0],[1,0,1,0,0,2,0,0,2,2,0,0],[0,0,0,0,0,0,2,0,0,0,0,0],[0,0,0,0,0,0,0,2,0,0,0,2]];
- const pieces=[['DAG tracer','DuckDB','Checker','Approval'],['Tool permissions','Context','SQLite','Recovery'],['SearXNG','Llama 3.2','Hindi','Marathi'],['Time zone','Keras','Threshold','Device'],['YOLOv5','ResNet50','LSTM','FastAPI'],['Power BI','Cortex','SQL','Tickets'],['Zaratan','SLURM','Docker','Audit'],['K-means','DBSCAN','Drools','Outliers']];
+ const pieces=[
+  ['Checker','Rehearsal copy','GPT-OSS 120B','12 tables','DuckDB'],
+  ['SQLite log','Tool limits','Plan ID','Recovery','Approval'],
+  ['SearXNG','Marathi','Llama 3.2 3B','Hindi','llama.cpp'],
+  ['Autoencoder','Time zone','Keras','Device','Risk score'],
+  ['YOLOv5','Leaf image','ResNet50','LSTM','FastAPI'],
+  ['Power BI','SQL','Cortex','Tickets','YAML'],
+  ['Zaratan','SLURM','Docker','85 codebases','6 stages'],
+  ['Autoencoder','K-means','DBSCAN','Drools','Risk score']
+ ];
  const briefs=['I built an agent that traces stale reports upstream and tests SQL fixes on a copy before asking for approval.', 'I built an AI agent harness that checks every tool call against an approved plan and recovers interrupted work from a SQLite log.','Retrieve official sources and answer agricultural questions in three languages.','Compare each sign-in with the individual user’s previous behavior.','Find the leaf, classify the disease and forecast nutrient needs.','Follow Power BI dependencies back to the stored procedure behind a reporting error.','Rerun published implementations on Zaratan and check them against the reported methods.','Combine autoencoders, clustering and rules to flag unusual sign-ins for review.'];
  const results=['10 of 12 SQL faults fixed with the checker','0 duplicate audit entries in 200 crash tests','300 farmers in the pilot','3 of 4 unusual test cases blocked','90.82% best validation accuracy','65% less time to diagnose','85 codebases reproduced','33% fewer manual reviews'];
  let W,H,dpr,seen=false,ready=false,raf=0,last=0,t=0,angle=0,mouse=0,tilt=0,drag=null,v=0,hot=-1,topic=0,weights=[],best=0,lastChange=0,cycle=true,hold=false,lastBest=0,frozen=false;
@@ -3048,32 +3073,51 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
  });
  function sync(){const b=$('#autoMap');const active=!paused&&!frozen&&cycle;b.textContent=active?'Ⅱ':'▷';b.title=active?'Pause graph and questions':paused||frozen?'Resume graph and questions':'Resume questions';b.setAttribute('aria-label',b.title)}
  let source=null,sourceHover=false,beamTime=0;
+ const period=6.6,meter=$('#queryTimer');
+ let menuOpen=false,locked=false,clockAt=0;
+ const sub=pieces[0].map(()=>{
+  const el=document.createElement('span');el.className='detailTerm';el.setAttribute('aria-hidden','true');orb.append(el);return el
+ });
+ const ease=n=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n)};
+ const labelOffsets=new Map();
+ function replayQuery(){beamTime=0;clockAt=performance.now();lastChange=t;labelOffsets.clear()}
+ 
  const emitter=$('#emitQuery');
- emitter.onclick=()=>{beamTime=0;lastChange=t;draw();wake()};
+ emitter.onclick=()=>{replayQuery();draw();wake()};
  emitter.onpointerenter=()=>{sourceHover=true;hot=-1};
  emitter.onpointerleave=()=>sourceHover=false;
  function ask(j,manual=false){
-  beamTime=0;
+  replayQuery();
   const q=features.map((_,i)=>topics[j].includes(i)?i===topics[j][0]?4:2:0);
   const scores=keys.map(row=>row.reduce((s,m,k)=>s+m*q[k],0)/Math.sqrt(q.length));
   const exp=scores.map(s=>Math.exp(s)),sum=exp.reduce((s,k)=>s+k,0);
   weights=exp.map(x=>x/sum);
   lastBest=best;topic=j;best=weights.indexOf(Math.max(...weights));lastChange=t;
-  if(manual)cycle=false;sync();
+  sub.forEach((el,i)=>el.textContent=pieces[best][i]);sync();
   $('#qVector').textContent=topics[j].map(i=>features[i]).join(' + ');
   $('#mix').textContent='“'+questions[j]+'” gives the highest weight of '+(weights[best]*100).toFixed(1)+'% for '+names[best]+'.';
   $$('#qChoice button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===j));
-  $('#parts').textContent=pieces[best].join('  ·  ');$('#mapTitle').textContent=names[best];$('#mapText').textContent=briefs[best];$('#mapScore').textContent=results[best];
+  $('#parts').textContent=pieces[best].map(s=>s.replaceAll(' ',' ')).join('  ·  ');$('#mapTitle').textContent=names[best];$('#mapText').textContent=briefs[best];$('#mapScore').textContent=results[best];
   $('#mapLink').href='#'+ids[best];$('#mapWeight').textContent=(weights[best]*100).toFixed(1)+'%';selection.value=String(j);selection.title=questions[j];
   pointList.forEach((b,i)=>{
    b.querySelector('b').style.width=(weights[i]*100)+'%';b.querySelector('small').textContent=(weights[i]*100).toFixed(1)+'%';
    labels[i].classList.toggle('mainStar',i===best);labels[i].title=names[i]+' · '+(weights[i]*100).toFixed(1)+'%';
   });if(W){measure();draw()}
  }
- selection.onchange=()=>ask(+selection.value,true);
+ selection.onpointerdown=()=>{menuOpen=true};
+ selection.onblur=selection.oncancel=()=>{menuOpen=false};
+ selection.onchange=()=>{menuOpen=false;ask(+selection.value,true)};
  $('#nextQ').onclick=()=>ask((topic+1)%8,true);$('#prevQ').onclick=()=>ask((topic+7)%8,true);
- $('#autoMap').onclick=()=>{const run=paused||frozen||!cycle;cycle=run;frozen=!run;lastChange=t;if(run&&paused)$('#motion').click();sync();wake()};
- const box=$('#map');box.onfocusin=e=>hold=e.target!==space&&e.target!==emitter;box.onfocusout=()=>hold=false;
+ $('#autoMap').onclick=()=>{const run=paused||frozen||!cycle;cycle=run;frozen=!run;clockAt=performance.now();if(run&&paused)$('#motion').click();sync();draw();wake()};
+ const box=$('#map');
+ // Keep the destination steady while the visitor is following the detail link.
+ const jump=$('#mapLink');
+ jump.onpointerenter=e=>{if(e.pointerType==='mouse')locked=true};
+ jump.onpointerleave=jump.onclick=()=>locked=false;
+ function reading(){
+  return locked||document.activeElement===jump||(canTestOpen?selection.matches(':open'):menuOpen&&document.activeElement===selection)
+ }
+ const canTestOpen=CSS.supports('selector(:open)');
  
  
  ask(0);
@@ -3099,7 +3143,7 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
   }
   cloud.push(pts)
  }
- const reset=()=>{yaw=pitch=v=0;origin.disabled=true;if(frozen||paused){viewYaw=viewPitch=0;draw()}};
+ const reset=()=>{labelOffsets.clear();yaw=pitch=v=0;origin.disabled=true;if(frozen||paused){viewYaw=viewPitch=0;draw()}};
  origin.onclick=reset;
  origin.disabled=true;
  function draw(){
@@ -3108,7 +3152,7 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
   const s=mobile?.78:1,ink=dark?'224,237,255':'13,36,61',line=dark?'137,175,220':'67,106,159',pal=colors[dark?0:1];
   const scaleX=W*(mobile?.432:.458),scaleY=H*.444;
   const centerX=W*.502,centerY=H*.53;
-  const a=viewYaw+.115*sin(t*.31),b=viewPitch+.13+.070*sin(t*.39+.1);
+  const a=viewYaw+.23*sin(t*.27),b=viewPitch+.13+.105*sin(t*.3+.1);
   const ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),roll=.255+.033*sin(t*.25),cr=cos(roll),sr=sin(roll);
   function projection(x,y,z){
    const X=x*ca+z*sa,Z=z*ca-x*sa,Y=y*cb+Z*sb,depth=Z*cb-y*sb,r=1+.053*depth;
@@ -3130,30 +3174,45 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
    segment(x-1.9,y,x+1.9,y,line,opacity);segment(x,y-1.9,x,y+1.9,line,opacity)
   }
   const points=anchors.map(([x,y,z],k)=>{const [X,Y,Z]=projection(x,y,z);return {k,x:X,y:Y,z:Z}});
-  // Q stays near the middle. Leave clearance for the rotating vector anchors.
-  const tx=points[best].x,ty=points[best].y,gold=pal[4],paper=dark?'4,12,23':'246,249,253';
-  let destX=W*.475,destY=H*.382;
-  let penalty=Infinity;
-  for(let ix=-5;ix<=5;ix++)for(let iy=-4;iy<=6;iy++){
-   const qx=W*.475+ix*W*.026,qy=H*.382+iy*H*.036;
-   let cost=ix*ix+iy*iy;
-   for(const p of points){
-    const delta=Math.hypot(p.x-qx,p.y-qy);
-    cost+=Math.pow(max(0,(mobile?54:83)-delta)*.18,2);
-   }
-   if(cost<penalty){penalty=cost;destX=qx;destY=qy}
-  }
-  if(!source||still||abs(source[0]-destX)>W*.28)source=[destX,destY];
-  if(!sourceHover){source[0]+=.135*(destX-source[0]);source[1]+=.135*(destY-source[1])}
-  const [qx,qy]=source,dx=tx-qx,dy=ty-qy,len=max(.1,Math.hypot(dx,dy));
-  emitter.style.transform='translate3d('+qx.toFixed(2)+'px,'+qy.toFixed(2)+'px,0) translate(-50%,-50%)';
-  const duration=.68,phaseTime=still?2.9:beamTime%3.32;
-  const p=clamp(phaseTime/duration,0,1),travel=p*p*(3-2*p);
-  const impact=phaseTime-duration;
+  // A pulse finds the projected point, then a temporary close-up unfolds.
+  const gold=pal[4],paper=dark?'4,10,19':'246,249,253';
+  const duration=.66,clock=still?2.85:beamTime;
+  const p=clamp(clock/duration,0,1),travel=ease(p),impact=clock-duration;
   const burst=impact<0||impact>1?0:sin(PI*impact)**2;
-  const arrived=still||beamTime>=duration;
-  const age=still?1:clamp((beamTime-duration)/.48,0,1);
-  const targetWave=clamp(impact/.96,0,1);
+  const arrived=clock>=duration,age=ease(impact/.55),targetWave=clamp(impact/.96,0,1);
+  const release=1-ease((clock-period+.62)/.62),focus=ease(impact/.87)*release;
+  const raw=points[best],fromX=raw.x,fromY=raw.y;
+  const baseX=W*.5+(mobile?.009:.058)*W*Math.tanh(3*(fromX/W-.5));
+  const baseY=H*(mobile?.455:.46)+.038*H*Math.tanh(3*(fromY/H-.5));
+  const tx=raw.x+=(baseX-fromX)*focus,ty=raw.y+=(baseY-fromY)*focus;
+  // Reserve room for the foreground detail while preserving the other projections.
+  let qx=W*.5,qy=H*.69;
+  if(!source||source[2]!==best||source[3]!==W||source[4]!==H){
+   if(Math.hypot(qx-fromX,qy-fromY)<min(110,W*.23)){
+    qx+=fromX<qx?W*.095:-W*.095;qy=H*.31;
+   }
+   source=[qx,qy,best,W,H]
+  }
+  qx=source[0];qy=source[1];
+  // Move the emitter below the open cluster after the initial shot.
+  if(qy<H*.5){
+   const slide=ease(impact/.85)*release;
+   qx+=(W*.5-qx)*slide+(source[0]<W*.5?-1:1)*W*.17*sin(PI*slide);
+   qy+=(H*.69-qy)*slide
+  }
+  const dx=tx-qx,dy=ty-qy,len=max(.1,Math.hypot(dx,dy));
+  emitter.style.transform='translate3d('+qx.toFixed(2)+'px,'+qy.toFixed(2)+'px,0) translate(-50%,-50%)';
+  meter.style.transform='scaleX('+clamp(beamTime/period,0,1)+')';
+  const rx=mobile?W*.301:min(W*.184,153),ry=min(H*.225,124);
+  const arms=[[.04,-1],[-1,-.23],[.97,-.28],[-.77,.59],[.79,.63]];
+  const limbs=arms.map(([ax,ay],j)=>{
+    const open=ease((impact-.44-j*.085)/.63)*release;
+    const x=tx+open*(ax*rx+sin(t*.96+j*2)*4),y=ty+open*(ay*ry+cos(t*1.16+j*3)*3);
+    let [w,h]=partDims[j],side=j===0?0:Math.sign(ax);
+    const lx=clamp(x+(mobile?0:side*(w*.5+10)),w*.5+3,W-w*.5-3);
+    const ly=y+(j===0?-h*.5-8:mobile?(j<=2?-1:1)*(h*.5+8):0);
+    return {x,y,lx,ly,w,h,open}
+  });
   function bloom(x,y,r,color,op){
    const g=c.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,'rgba('+color+',1)');g.addColorStop(.34,'rgba('+color+',.4)');g.addColorStop(1,'rgba('+color+',0)');
@@ -3191,68 +3250,110 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
   const ordered=points.slice().sort((p,q)=>p.z-q.z);
   for(const {k,x:X,y:Y,z:Z} of ordered){
    const [bx,by,bz]=anchors[k],on=k===best,hover=hot===k;
-   const strength=on?.86+.14*age:hover?.92:.76+Z*.1;
-   const col=on?pal[4]:pal[palette[k]];
-   const spread=1+(on?.095*burst:0);
-   for(let j=0;j<cloud[k].length;j++){
-    const [dx,dy,dz,r,phase]=cloud[k][j];
-    let shift=sin(t*.83+phase),p=projection(bx+spread*dx+.009*shift,by+dy+.011*cos(phase+t*.72),bz+dz+.012*shift);
-    const edge=clamp(min(p[0],W-p[0],p[1],H-p[1])/22,0,1);
-    const size=s*(.52+r*r*1.48+.19*p[2])*(on?1.13:1);
-    const atFront=on&&arrived&&age<1;
-    const radial=atFront?Math.hypot(dx,dy,dz):0;
-    const lit=on&&arrived&&(!atFront||radial<age*.75);
-    dot(p[0],p[1],size*(lit?1+burst*.23:1),lit?col:pal[palette[k]],edge*(.38+r*.61+.09*shift)*strength)
+   const strength=on?.96:hover?.84:(.68+Z*.1)*(1-.48*focus);
+   const col=on?gold:pal[palette[k]];
+   for(let j=0;j<cloud[k].length;j+=on?1:2){
+    const [ix,iy,iz,r,phase]=cloud[k][j],shift=sin(t*.83+phase);
+    const pt=projection(bx+ix+.009*shift,by+iy+.011*cos(phase+t*.72),bz+iz+.012*shift);
+    let x=pt[0],y=pt[1];
+    if(on){
+     // Threads from the same cloud gather into the five component nodes.
+     const limb=limbs[j%5],f=j<125?limb.open:0;
+     x=tx+(x-fromX)*(1-.48*focus)*(1-.89*f)+(limb.x-tx)*f;
+     y=ty+(y-fromY)*(1-.29*focus)*(1-.89*f)+(limb.y-ty)*f;
+    }
+    const edge=clamp(min(x,W-x,y,H-y)/22,0,1);
+    const size=s*(.53+r*r*1.5+.18*pt[2])*(on?1.05:1);
+    const lit=on&&arrived&&(age>=1||Math.hypot(ix,iy,iz)<age*.75);
+    dot(x,y,size*(lit?1+burst*.23:1),lit?col:pal[palette[k]],edge*(.38+r*.61+.09*shift)*strength*(on&&j>=125?1-focus*.45:1))
    }
   }
   boxes=[];
   drawBeam();
-  const occupied=points.map(p=>[p.x-9,p.y-8,18,16]);
-  occupied.push([qx-20*s,qy-20*s,40*s,40*s]);
-  for(let step=1;step<10;step++)occupied.push([qx+dx*step/10-2,qy+dy*step/10-2,4,4]);
-  for(const k of [best,...ordered.map(o=>o.k).filter(k=>k!==best)]){
-   const {x,y}=points[k],on=k===best,hover=hot===k;
-   const col=on?pal[4]:pal[palette[k]];
-   dot(x,y,on?6:4.6,dark?'4,12,23':'246,249,253',1);
-   dot(x,y,on?3.8:2.7,on?col:ink,1);
-   if(on||hover){
-    let r=(mobile?10:13)+(on?4*(1-age):0),l=4.5;
-    for(let i of [-1,1])for(let j of [-1,1]){
-     c.beginPath();c.moveTo(x+i*(r-l),y+j*r);c.lineTo(x+i*r,y+j*r);c.lineTo(x+i*r,y+j*(r-l));stroke(col,.96,1.25)
+  const occupied=[[qx-18*s,qy-18*s,36*s,36*s]];
+  const put=(el,x,y)=>{el.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)'};
+  // The small spokes show the finer structure around the matched vector.
+  for(let n=0;n<26;n++){
+   const dr=ease((impact-.12-(n%7)*.05)/.69)*release;
+   if(!dr)continue;
+   const phi=n*2.39996+t*.12,r=dr*(.15+.36*((n*37)%19)/19);
+   const x=tx+cos(phi)*rx*r,y=ty+sin(phi)*ry*r*.85;
+   segment(tx,ty,x,y,gold,.44*dr,.78*s);
+   dot(x,y,(1.5+(n%4)*.49)*s,gold,.85*dr)
+  }
+  for(const [j,limb] of limbs.entries()){
+   const {x,y,lx,ly,w,h,open}=limb;
+   const el=sub[j];put(el,lx,ly);el.style.opacity=ease((open-.77)/.23);
+   if(open>0){
+    segment(tx,ty,x,y,gold,.68*open,1.12*s);
+    const u=still?.98:(clock*.59+.2*j)%1;
+    dot(tx+(x-tx)*u,ty+(y-ty)*u,1.8*s,gold,open*.95);
+    bloom(x,y,16*s,gold,.32*open);
+    dot(x,y,7.5*s,paper,open);dot(x,y,5.1*s,gold,open);
+    ring(x,y,(8+.8*sin(2*t+j))*s,gold,open*.5,.77);
+   }
+   if(open>.3){
+    occupied.push([lx-w/2-2,ly-h/2-1,w+4,h+2],[x-9,y-9,18,18]);
+   }
+  }
+  const title=labels[best],th=dims[best][1],tw=dims[best][0];
+  const titleY=clamp(ty-(mobile?31+focus*(ry*.34+6):39),th/2+3,H-th/2-3);
+  const titleX=clamp(tx,tw/2+2,W-tw/2-2);
+  put(title,titleX,titleY);title.style.zIndex='4';
+  occupied.push([titleX-tw/2-4,titleY-th/2-2,tw+8,th+4],[tx-22,ty-19,44,38]);
+  if(focus>.5)occupied.push([tx-rx*.49,ty-28,rx*.98,66]);
+  for(let j=1;j<8;j++)occupied.push([qx+dx*j/8-3,qy+dy*j/8-3,6,6]);
+  bloom(tx,ty,22*s,gold,.53);
+  dot(tx,ty,7*s,paper,1);dot(tx,ty,4.6*s,gold,1);
+  ring(tx,ty,10*s,gold,.8,1.2);
+  boxes.push([tx,ty,best]);
+  // Place peripheral links outside the component labels and retain good placements.
+  for(let k=0;k<points.length;k++){
+   if(k===best)continue;
+   const {x,y}=points[k],hover=hot===k,col=pal[palette[k]],label=labels[k],[w,h]=dims[k];
+   const dir=y<cy?-1:1,sep=mobile?27:37;
+   let bestCost=Infinity,lx=x,ly=y;
+   function tryLabel(xx,yy,base){
+    const X=clamp(xx,w/2+1,W-w/2-1),Y=clamp(yy,h/2+3,H-h/2-3);
+    let cost=base+abs(X-x)*.38+abs(abs(Y-y)-sep)*.57;
+    if(cost>bestCost)return;
+    for(const [a,b,u,v] of occupied){
+     if(X+w/2+3>a&&X-w/2-3<a+u&&Y+h/2+2>b&&Y-h/2-2<b+v){cost+=1200;break}
+    }
+    if(cost<bestCost){bestCost=cost;lx=X;ly=Y}
+   }
+   const prev=labelOffsets.get(k);
+   if(prev)tryLabel(x+prev[0],y+prev[1],-22);
+   if(bestCost>0){
+    for(const sign of [dir,-dir])for(const extra of [0,17,34,54,78])for(const offset of [0,-.53,.53,-1,1]){
+     tryLabel(x+w*offset,y+(sep+extra)*sign,sign===dir?0:5);
     }
    }
-   const label=labels[k],w=dims[k][0],h=dims[k][1];
-   const top=y<cy||k===0||k===5,dir=top?-1:1;
-   let lineY=mobile?33:49,chosen=null,least=Infinity;
-   for(let sign of [dir,-dir]){
-    for(let d of [0,14,-10,28,44])for(let ox of [0,-w*.42,w*.42,-w*.85,w*.85]){
-     let lx=clamp(x+ox,w/2+1,W-w/2-1),ly=clamp(y+(lineY+d)*sign,h/2+2,H-h/2-2);
-     let cost=abs(lx-x)*.33+abs(d)+abs(ly-y-(lineY+d)*sign)*1.8+(sign!==dir?18:0);
-     for(let [px,py,pw,ph] of occupied)if(lx+w/2+2>px&&ly+h/2+1>py&&lx-w/2-2<px+pw&&ly-h/2-1<py+ph)cost+=320;
-     if(cost<least){least=cost;chosen=[lx,ly]}
-    }
-   }
-   const [lx,ly]=chosen;
-   occupied.push([lx-w/2,ly-h/2,w,h]);
+   if(bestCost>=1000)for(let Y=h/2+3;Y<=H;Y+=h+4)for(let X=w/2+2;X<W;X+=w*.62)tryLabel(X,Y,8);
+   labelOffsets.set(k,[lx-x,ly-y]);occupied.push([lx-w/2,ly-h/2,w,h]);
    const sign=ly>y?1:-1;
-   segment(x,y+sign*(on?12:6),lx,ly-sign*(h/2-1),col,.8,.9);
-   label.style.transform='translate3d('+lx.toFixed(2)+'px,'+ly.toFixed(2)+'px,0) translate(-50%,-50%)';
-   label.style.zIndex=on?'3':'1';
+   segment(x,y,lx,ly-sign*h/2,col,hover?.95:.38,.8);
+   dot(x,y,hover?5:3.3,paper,.98);dot(x,y,hover?4:2.4,col,1);
+   put(label,lx,ly);label.style.zIndex='1';
    boxes.push([x,y,k])
   }
   c.restore();c.globalAlpha=1
  }
- function measure(){dims=labels.map(l=>[l.offsetWidth,l.offsetHeight])}
- function fit(){W=space.clientWidth;H=space.clientHeight;dpr=min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);measure();draw()}
+ let partDims=[];
+ function measure(){dims=labels.map(l=>[l.offsetWidth,l.offsetHeight]);partDims=sub.map(l=>[l.offsetWidth,l.offsetHeight])}
+ function fit(){labelOffsets.clear();W=space.clientWidth;H=space.clientHeight;dpr=min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);measure();draw()}
  function wake(){if(!raf&&seen&&!frozen&&!paused&&!document.hidden)raf=requestAnimationFrame(frame)}
  function frame(now){
   raf=0;if(frozen||paused||!seen||document.hidden)return;
   if(now-last>=22){
    let dt=min(.075,(now-last)*.001);last=now;
-   if(hot<0&&!drag)t+=dt;beamTime+=dt;
+   if(!drag)t+=dt;
+   const at=performance.now();
+   if(clockAt&&!drag&&ready&&!reading())beamTime+=Math.max(0,(at-clockAt)/1000);
+   clockAt=at;
    if(!drag){yaw+=v*dt;v*=exp(-dt*5)}
    let f=1-exp(-dt*11);viewYaw+=(yaw-viewYaw)*f;viewPitch+=(pitch-viewPitch)*f;
-   if(cycle&&ready&&t-lastChange>10&&hot<0&&!drag&&(!hold||document.activeElement===$('#autoMap')))ask((topic+1)%8);
+   if(cycle&&ready&&beamTime>=period)ask((topic+1)%questions.length);
    draw()
   }wake()
  }
@@ -3288,8 +3389,8 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
   if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();moveTo(yaw+(e.key==='ArrowRight'?.18:e.key==='ArrowLeft'?-.18:0),pitch+(e.key==='ArrowUp'?-.1:e.key==='ArrowDown'?.1:0))}
  };
  new ResizeObserver(fit).observe(space);
- new IntersectionObserver(([e])=>{seen=e.isIntersecting;const enough=e.intersectionRatio>=.53;if(enough&&!ready){beamTime=0;lastChange=t}ready=enough;if(!ready)lastChange=t;wake()},{threshold:[0,.53]}).observe(space);
- document.addEventListener('motion',()=>{sync();wake()});document.addEventListener('visibilitychange',wake);
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;const enough=e.intersectionRatio>=.14;if(enough&&!ready&&beamTime<.68)replayQuery();ready=enough;clockAt=performance.now();wake()},{threshold:[0,.14]}).observe(space);
+ document.addEventListener('motion',()=>{clockAt=performance.now();sync();draw();wake()});document.addEventListener('visibilitychange',()=>{clockAt=performance.now();wake()});
  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  fit();document.fonts.ready.then(fit)
 })();
