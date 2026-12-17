@@ -2042,6 +2042,8 @@ header.compact{height:68px;margin-bottom:-68px}
 .questionBar select{background:var(--ink);border:none;border-radius:32px;padding:12px 17px;font:520 14px DM;color:var(--bg);max-width:80%;text-align:center;cursor:pointer}
 .questionBar>div{display:flex;gap:5px}
 .questionBar button{border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:15px;background:var(--surface)}
+#queryState{font:500 11px/1 Mono;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap}
+#queryState[hidden]{display:none}
 .questionBar button:hover{background:var(--accent-soft)}
 #autoMap{font-size:13px}
 .starlink{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:var(--muted);padding:6px 2px;font-size:14px;font-weight:460;letter-spacing:-.015em;transition:color .4s;text-shadow:0 0 5px var(--bg),0 0 11px var(--bg)}
@@ -2350,7 +2352,7 @@ header.compact{height:68px;margin-bottom:-68px}
 <div class="maphead"><div class="eyebrow">Embedding space &nbsp; / &nbsp; 5 projects + 3 roles</div><h2>My work <em>in motion.</em></h2></div>
 <div class="matchGrid">
 <div class="spaceframe">
-<div class="questionBar"><i id="queryTimer" aria-hidden="true"></i><select id="questionPick" aria-label="Choose a question about my work"></select><div><button id="prevQ" aria-label="Previous question">←</button><button id="autoMap" aria-label="Pause questions">Ⅱ</button><button id="nextQ" aria-label="Next question">→</button><button id="resetView" aria-label="Reset view" title="Reset view">↺</button></div></div>
+<div class="questionBar"><i id="queryTimer" aria-hidden="true"></i><select id="questionPick" aria-label="Choose a question about my work"></select><div><button id="prevQ" aria-label="Previous question">←</button><span id="queryState" aria-hidden="true" hidden>Paused</span><button id="autoMap" aria-label="Pause questions">Ⅱ</button><button id="nextQ" aria-label="Next question">→</button><button id="resetView" aria-label="Reset view" title="Reset view">↺</button></div></div>
 <div id="universe" tabindex="0" role="region" aria-label="3D embedding of my work. Drag or use the arrow keys to rotate. Press Home to reset. Select a name to read more."><canvas id="tracks" aria-hidden="true"></canvas><div id="orbit"></div><button type="button" id="emitQuery" aria-label="Replay the selected query" title="Replay query"></button></div><div class="embFoot"><small>12D → 3D &nbsp; / &nbsp; Metric MDS</small><span>Drag to rotate · Select a name to explore</span></div>
 </div>
 <div class="resultMap">
@@ -3071,7 +3073,13 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
   selection.add(new Option(questions[i],i));
   return a
  });
- function sync(){const b=$('#autoMap');const active=!paused&&!frozen&&cycle;b.textContent=active?'Ⅱ':'▷';b.title=active?'Pause graph and questions':paused||frozen?'Resume graph and questions':'Resume questions';b.setAttribute('aria-label',b.title)}
+ function sync(){
+  const b=$('#autoMap'),active=cycle&&!frozen,tag=$('#queryState');
+  b.textContent=active?'Ⅱ':'▷';
+  b.title=active?'Pause questions':'Resume questions';
+  b.setAttribute('aria-label',b.title);
+  if(tag)tag.hidden=active
+ }
  let source=null,sourceHover=false,beamTime=0;
  const period=6.6,meter=$('#queryTimer');
  let menuOpen=false,locked=false,clockAt=0;
@@ -3108,7 +3116,7 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
  selection.onblur=selection.oncancel=()=>{menuOpen=false};
  selection.onchange=()=>{menuOpen=false;ask(+selection.value,true)};
  $('#nextQ').onclick=()=>ask((topic+1)%8,true);$('#prevQ').onclick=()=>ask((topic+7)%8,true);
- $('#autoMap').onclick=()=>{const run=paused||frozen||!cycle;cycle=run;frozen=!run;clockAt=performance.now();if(run&&paused)$('#motion').click();sync();draw();wake()};
+ $('#autoMap').onclick=()=>{const run=frozen||!cycle;cycle=run;frozen=!run;clockAt=performance.now();sync();draw();wake()};
  const box=$('#map');
  // Keep the destination steady while the visitor is following the detail link.
  const jump=$('#mapLink');
@@ -3342,7 +3350,27 @@ night.ontoggle=()=>{if(!night.open)document.dispatchEvent(new Event('hideReplay'
  let partDims=[];
  function measure(){dims=labels.map(l=>[l.offsetWidth,l.offsetHeight]);partDims=sub.map(l=>[l.offsetWidth,l.offsetHeight])}
  function fit(){labelOffsets.clear();W=space.clientWidth;H=space.clientHeight;dpr=min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);measure();draw()}
- function wake(){if(!raf&&seen&&!frozen&&!paused&&!document.hidden)raf=requestAnimationFrame(frame)}
+ // A visitor who asks for reduced motion still gets the questions, just not
+ // the travel: no pulse crossing the map, no drifting particles, each answer
+ // drawn already settled. The setting is about movement, not about content,
+ // and without this the section sat on question one and looked broken.
+ let calm=0;
+ function calmStop(){if(calm){clearInterval(calm);calm=0}}
+ function calmOK(){return paused&&cycle&&!frozen&&seen&&!document.hidden}
+ function calmRun(){
+  if(!calmOK()){calmStop();return}
+  if(calm)return;                                   // keep the cadence it has
+  calm=setInterval(()=>{
+   if(!calmOK()){calmStop();return}
+   if(drag||menuOpen||!ready||reading())return;     // the visitor is busy with it
+   ask((topic+1)%questions.length)
+  },period*1000)
+ }
+ function wake(){
+  if(paused){calmRun();return}
+  calmStop();
+  if(!raf&&seen&&!frozen&&!document.hidden)raf=requestAnimationFrame(frame)
+ }
  function frame(now){
   raf=0;if(frozen||paused||!seen||document.hidden)return;
   if(now-last>=22){
